@@ -14,7 +14,7 @@ build() {
   add_binary zpool
 
   add_binary \
-    /usr/lib/systemd/system-shutdown/zfs.shutdown \
+    /usr/lib/zfs/initcpio/zfs.shutdown \
     /usr/lib/systemd/system-shutdown/
 }
 
