@@ -1,6 +1,7 @@
 #!/usr/bin/sh
 # shellcheck shell=ash
 set -e
+set -f # https://www.shellcheck.net/wiki/SC2013
 set -o pipefail
 
 CMDLINE=${DEBUG_CMDLINE:-/proc/cmdline}
@@ -13,9 +14,19 @@ log() {
 pool=$1
 dSet=$2
 
-log "pool='$pool' dSet='$dSet'"
+importcmd="zpool import -o cachefile=none -N ${pool:--a}"
 
-zpool import -o cachefile=none -N "${pool:--a}"
+# shellcheck disable=SC2013
+for item in $(cat "$CMDLINE"); do
+  case "$item" in
+    zfs_force=1|zfs_force) importcmd="$importcmd -f";;
+    *) :;;
+  esac
+done
+
+log "pool='$pool' dSet='$dSet' importcmd='$importcmd'"
+
+$importcmd
 
 if [ -z "$pool" ] && [ -z "$dSet" ]; then
     if dSet=$(zpool list -Ho bootfs | grep -m1 -vFx -); then

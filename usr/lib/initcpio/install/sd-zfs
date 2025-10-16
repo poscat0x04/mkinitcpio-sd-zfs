@@ -69,5 +69,13 @@ formats are:
      the pool's bootfs as root.
   3. root=zfs:poolname/dataset, which imports only the specified pool and then
      mounts the specified dataset as root.
+
+To force importing of a ZFS pool:
+
+    zfs_force=1
+
+    If set to 1, this will use "zpool import -f" when attempting to import
+    pools. This should be only needed rarely, if the pool was last mounted on
+    a machine with a different hostid, and was not properly exported.
 EOF
 }
