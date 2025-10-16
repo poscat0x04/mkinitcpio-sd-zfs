@@ -21,6 +21,8 @@ build() {
     /usr/lib/udev/rules.d/90-zfs.rules
 
   map add_binary \
+    /usr/lib/udev/vdev_id \
+    /usr/lib/udev/zvol_id \
     mount.zfs \
     zfs \
     zpool
