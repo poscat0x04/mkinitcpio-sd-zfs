@@ -90,5 +90,14 @@ To search for devices in a specific directory or an exact device file:
     This will use "zpool import -d <path>" when attempting to import pools.
     The option can be specified multiple times to repeat -d. If not given, zfs
     will use a reasonable default list (see zutil_import_os.c in zfs source).
+
+To wait for a systemd unit before importing ZFS pools:
+
+    zfs_after=dev-MyVolGroup-MyLV.device
+
+    This adds a Requires+After dependency before attempting to import pools.
+    The option can be specified multiple times. This should only be needed
+    rarely. It might be helpful with ZFS-on-LVM-on-LUKS or similar setups, to
+    prevent any chance of race conditions.
 EOF
 }

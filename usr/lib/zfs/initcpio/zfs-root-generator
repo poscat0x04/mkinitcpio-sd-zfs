@@ -8,6 +8,9 @@
 #    root=zfs:pool
 # import all pools and use the first one with a bootfs property:
 #    root=zfs
+#
+# depend on custom systemd unit:
+#    zfs_after=foo.device
 set -e
 set -f # https://www.shellcheck.net/wiki/SC2013
 
@@ -29,6 +32,7 @@ CMDLINE=${DEBUG_CMDLINE:-/proc/cmdline}
 run=
 pool=
 dSet=
+after=
 
 # shellcheck disable=SC2013
 for item in $(cat "$CMDLINE"); do
@@ -36,6 +40,7 @@ for item in $(cat "$CMDLINE"); do
     root=zfs:*/*) run=y; dSet=${item#*:}; pool=${dSet%%/*};;
     root=zfs:*) run=y; pool=${item#*:}; dSet="";;
     root=zfs) run=y; pool=""; dSet="";;
+    zfs_after=*) after="$after ${item#*=}";;
     *) :;;
   esac
 done
@@ -45,7 +50,7 @@ if [ -z "$run" ]; then
   exit 0
 fi
 
-klog "pool='$pool' dSet='$dSet'"
+klog "pool='$pool' dSet='$dSet' after='$after'"
 
 klog "writing sysroot.mount override"
 mkdir -p "$GENERATOR_DIR"/sysroot.mount.d
@@ -70,8 +75,8 @@ cat > "$GENERATOR_DIR"/zfs-import-and-set-env.service <<EOF
 [Unit]
 Description=Import ZFS pool and prepare environment
 DefaultDependencies=no
-Requires=systemd-udev-settle.service
-After=systemd-udev-settle.service cryptsetup.target
+Requires=systemd-udev-settle.service$after
+After=systemd-udev-settle.service cryptsetup.target$after
 
 [Service]
 Type=oneshot
