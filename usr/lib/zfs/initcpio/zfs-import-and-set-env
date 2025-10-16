@@ -20,6 +20,7 @@ importcmd="zpool import -o cachefile=none -N ${pool:--a}"
 for item in $(cat "$CMDLINE"); do
   case "$item" in
     zfs_force=1|zfs_force) importcmd="$importcmd -f";;
+    zfs_import_dir=*) importcmd="$importcmd -d ${item#*=}";;
     *) :;;
   esac
 done

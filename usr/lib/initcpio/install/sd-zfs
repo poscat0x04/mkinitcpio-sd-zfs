@@ -77,5 +77,18 @@ To force importing of a ZFS pool:
     If set to 1, this will use "zpool import -f" when attempting to import
     pools. This should be only needed rarely, if the pool was last mounted on
     a machine with a different hostid, and was not properly exported.
+
+To search for devices in a specific directory or an exact device file:
+
+    zfs_import_dir=/dev/disk/by-uuid
+        or
+    zfs_import_dir=/dev/disk/by-partuuid
+        or
+    zfs_import_dir=/dev/disk/by-path
+        etc.
+
+    This will use "zpool import -d <path>" when attempting to import pools.
+    The option can be specified multiple times to repeat -d. If not given, zfs
+    will use a reasonable default list (see zutil_import_os.c in zfs source).
 EOF
 }
