@@ -76,7 +76,7 @@ cat > "$GENERATOR_DIR"/zfs-import-and-set-env.service <<EOF
 Description=Import ZFS pool and prepare environment
 DefaultDependencies=no
 Requires=systemd-udev-settle.service$after
-After=systemd-udev-settle.service cryptsetup.target$after
+After=systemd-udev-settle.service local-fs-pre.target cryptsetup.target$after
 
 [Service]
 Type=oneshot
