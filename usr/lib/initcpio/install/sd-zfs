@@ -50,8 +50,7 @@ build() {
 
   # generator and its dependencies
   add_binary /usr/lib/zfs/initcpio/zfs-root-generator /usr/lib/systemd/system-generators/
-  add_binary /usr/lib/zfs/initcpio/zfs-set-env /usr/bin/
-  add_binary /usr/lib/zfs/initcpio/parse-cmdline /usr/bin/
+  add_binary /usr/lib/zfs/initcpio/zfs-import-and-set-env /usr/bin/
 }
 
 help() {
