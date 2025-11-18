@@ -21,6 +21,8 @@ build() {
     /usr/lib/udev/rules.d/90-zfs.rules
 
   map add_binary \
+    /usr/lib/udev/vdev_id \
+    /usr/lib/udev/zvol_id \
     mount.zfs \
     zfs \
     zpool
@@ -50,8 +52,7 @@ build() {
 
   # generator and its dependencies
   add_binary /usr/lib/zfs/initcpio/zfs-root-generator /usr/lib/systemd/system-generators/
-  add_binary /usr/lib/zfs/initcpio/zfs-set-env /usr/bin/
-  add_binary /usr/lib/zfs/initcpio/parse-cmdline /usr/bin/
+  add_binary /usr/lib/zfs/initcpio/zfs-import-and-set-env /usr/bin/
 }
 
 help() {
@@ -70,5 +71,35 @@ formats are:
      the pool's bootfs as root.
   3. root=zfs:poolname/dataset, which imports only the specified pool and then
      mounts the specified dataset as root.
+
+To force importing of a ZFS pool:
+
+    zfs_force=1
+
+    If set to 1, this will use "zpool import -f" when attempting to import
+    pools. This should be only needed rarely, if the pool was last mounted on
+    a machine with a different hostid, and was not properly exported.
+
+To search for devices in a specific directory or an exact device file:
+
+    zfs_import_dir=/dev/disk/by-uuid
+        or
+    zfs_import_dir=/dev/disk/by-partuuid
+        or
+    zfs_import_dir=/dev/disk/by-path
+        etc.
+
+    This will use "zpool import -d <path>" when attempting to import pools.
+    The option can be specified multiple times to repeat -d. If not given, zfs
+    will use a reasonable default list (see zutil_import_os.c in zfs source).
+
+To wait for a systemd unit before importing ZFS pools:
+
+    zfs_after=dev-MyVolGroup-MyLV.device
+
+    This adds a Requires+After dependency before attempting to import pools.
+    The option can be specified multiple times. This should only be needed
+    rarely. It might be helpful with ZFS-on-LVM-on-LUKS or similar setups, to
+    prevent any chance of race conditions.
 EOF
 }

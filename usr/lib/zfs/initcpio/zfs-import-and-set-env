@@ -1,0 +1,49 @@
+#!/usr/bin/sh
+# shellcheck shell=ash
+set -e
+set -f # https://www.shellcheck.net/wiki/SC2013
+set -o pipefail
+
+CMDLINE=${DEBUG_CMDLINE:-/proc/cmdline}
+
+# usage: log "message" [level]
+log() {
+  echo "<${2:-6}>$1"
+}
+
+pool=$1
+dSet=$2
+
+importcmd="zpool import -o cachefile=none -N ${pool:--a}"
+
+# shellcheck disable=SC2013
+for item in $(cat "$CMDLINE"); do
+  case "$item" in
+    zfs_force=1|zfs_force) importcmd="$importcmd -f";;
+    zfs_import_dir=*) importcmd="$importcmd -d ${item#*=}";;
+    *) :;;
+  esac
+done
+
+log "pool='$pool' dSet='$dSet' importcmd='$importcmd'"
+
+$importcmd
+
+if [ -z "$pool" ] && [ -z "$dSet" ]; then
+    if dSet=$(zpool list -Ho bootfs | grep -m1 -vFx -); then
+      :
+    else
+      log "no pool with bootfs property found" 2
+      exit 1
+    fi
+elif [ -z "$dSet" ]; then
+    if dSet=$(zpool list -Ho bootfs "$pool" | grep -m1 -vFx -); then
+      :
+    else
+      log "no bootfs property found for pool $pool" 2
+      exit 1
+    fi
+fi
+
+log "setting ZFS_ROOT_DATASET to $dSet"
+exec systemctl set-environment ZFS_ROOT_DATASET="$dSet"
